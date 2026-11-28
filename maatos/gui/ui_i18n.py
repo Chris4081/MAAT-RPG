@@ -156,7 +156,7 @@ EN = {
     "KI laden": "Load AI",
     "Kontextgröße": "Context size",
     "Kreativität / Temperatur": "Creativity / Temperature",
-    "Llama · TinyLlama · Qwen · Gemma · Mistral · GPT-OSS — Chatvorlage aus der GGUF-Datei; TinyLlama Chat v1.0 auch mit passender Ersatzvorlage. Die Datei bleibt an ihrem Speicherort.": "Llama · TinyLlama · Qwen · Gemma · Mistral · GPT-OSS — Embedded GGUF chat template, with a matching fallback for TinyLlama Chat v1.0. The file stays in its original location.",
+    "Llama (auch 3.3 70B) · Qwen · Gemma · Mistral · GPT-OSS — Chatvorlage aus der GGUF-Datei. Große Modelle benötigen entsprechend viel RAM. Die Datei bleibt an ihrem Speicherort.": "Llama (including 3.3 70B) · Qwen · Gemma · Mistral · GPT-OSS — Embedded GGUF chat template. Large models need enough RAM. The file stays in its original location.",
     "GPT-OSS: aus = niedrige Denkstufe, an = mittlere Denkstufe. Der Chat zeigt nur die fertige Antwort.": "GPT-OSS: off = low reasoning effort, on = medium reasoning effort. Chat shows only the final answer.",
     "Nutze ein Instruct-/Chat-Modell. Neue Modellarchitekturen benötigen eine passende llama.cpp-Version. Mehr Kontext benötigt mehr Arbeitsspeicher.": "Use an Instruct/Chat model. New model architectures require a compatible llama.cpp version. More context needs more RAM.",
     "KI & Modelle öffnen": "Open AI && Models",

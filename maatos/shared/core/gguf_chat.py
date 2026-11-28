@@ -38,6 +38,9 @@ def configure_template(inst):
     architecture = inst.metadata.get('general.architecture', '')
     family = identify_family(inst.metadata, name=getattr(inst, 'model_path', ''))
     state = {'architecture': architecture, 'family': family, 'thinking_prefix': False}
+    from .llama3 import CHAT_STOPS, uses_llama3_format, stop_token_ids
+    llama3 = family == 'llama' and uses_llama3_format(inst.metadata, template,
+                                                    getattr(inst, 'model_path', ''))
     if family == 'gpt-oss':
         from .gpt_oss import configure
         return configure(inst, state)
@@ -51,15 +54,29 @@ def configure_template(inst):
                              if get_language(('de', 'en')) == 'en' else
                              'TinyLlama: Der GGUF-Datei fehlt die Chatvorlage. Nutze TinyLlama Chat v1.0 oder ein Chat-GGUF mit eingebetteter Vorlage.')
     if not template:
-        if family == 'mistral' or architecture.startswith(('qwen', 'gemma')):
+        if llama3 or family == 'mistral' or architecture.startswith(('qwen', 'gemma')):
             raise ValueError('The GGUF file has no chat template. Please use an Instruct/Chat GGUF with an embedded template.'
                              if get_language(('de','en')) == 'en' else
                              'Der GGUF-Datei fehlt die Chatvorlage. Bitte ein Instruct-/Chat-GGUF mit eingebetteter Vorlage verwenden.')
         return state
     def token_text(token_id):
         return inst.detokenize([token_id], special=True).decode('utf-8', 'replace') if token_id >= 0 else ''
+    stops = [inst.token_eos()]
+    if llama3:
+        stops.extend(stop_token_ids(inst))
     formatter = Jinja2ChatFormatter(template=template, eos_token=token_text(inst.token_eos()),
-                                   bos_token=token_text(inst.token_bos()), stop_token_ids=[inst.token_eos()])
+                                   bos_token=token_text(inst.token_bos()), stop_token_ids=stops)
+    if llama3:
+        # A large model with the wrong export template is still the wrong chat
+        # model. Fail visibly rather than silently discarding identity/memory.
+        probe = [{'role': 'system', 'content': 'MAAT_SYSTEM_TEMPLATE_PROBE'},
+                 {'role': 'user', 'content': 'MAAT_USER_TEMPLATE_PROBE'}]
+        checked = formatter(messages=probe, enable_thinking=False).prompt
+        if any(message['content'] not in checked for message in probe):
+            raise ValueError('Llama 3 GGUF: The chat template does not preserve the system prompt or user message.'
+                             if get_language(('de', 'en')) == 'en' else
+                             'Llama 3 GGUF: Die Chatvorlage übernimmt Systemprompt oder Nachricht nicht vollständig.')
+        state['chat_format'] = 'llama3'
     from .tinyllama import ROLE_STOPS
     tinyllama_roles = family == 'tinyllama' and all(marker in template for marker in ROLE_STOPS)
     fold_system = False
@@ -89,6 +106,10 @@ def configure_template(inst):
             # Stop in the native sampler before a second simulated speaker;
             # no delayed postprocessing or duplicated answer is needed.
             result.stop = list(dict.fromkeys([*result.stop, *ROLE_STOPS]))
+        if llama3:
+            # Native text stops also cover exports that spell a marker using
+            # several tokens. No buffering or second full answer is introduced.
+            result.stop = list(dict.fromkeys([*result.stop, *CHAT_STOPS]))
         state['thinking_prefix'] = result.prompt.rstrip().endswith(('<think>', '[THINK]'))
         return result
     inst.chat_handler = chat_formatter_to_chat_completion_handler(format_chat)

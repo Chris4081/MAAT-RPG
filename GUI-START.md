@@ -87,6 +87,8 @@ verwenden, für dessen CPU es gebaut wurde.
 
 ### Modelle und Spielstände
 
+**Llama 3.3 70B Instruct:** [Download und Einstellungen für einen 64-GB-Mac](docs/LLAMA_3_3.md#deutsch).
+
 Beim ersten Start Sprache, Profil und eigene GGUF-Datei wählen. Standardkontext:
 20.000 Tokens; 100.000 ist die einstellbare Obergrenze, keine Speicherzusage.
 RAM-Bedarf und Geschwindigkeit hängen von Modell, Quantisierung, Kontext und Hardware ab.
@@ -214,6 +216,8 @@ Windows installation and playback have not been validated for this source export
 Older terminal notes are available in [INSTALL_WINDOWS.md](docs/INSTALL_WINDOWS.md).
 
 ### Models, optional wiki and saves
+
+**Llama 3.3 70B Instruct:** [Download and settings for a 64 GB Mac](docs/LLAMA_3_3.md#english).
 
 Select a language, profile and your own GGUF file on first run.
 For optional offline Wikipedia, install the reader in the game's Python environment:

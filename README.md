@@ -119,12 +119,11 @@ Choose a local **GGUF file** in the AI menu. The game offers automatic hardware 
 
 | Model family | MAAT RPG integration |
 | --- | --- |
-| **Llama** | Local chat through llama.cpp, for example with Llama 3.1 8B Instruct. |
+| **Llama** | Local chat through llama.cpp, including Llama 3.1 8B and **Llama 3.3 70B Instruct**, with streaming and Llama 3 end-of-turn handling. |
 | **Qwen** | Embedded chat-template support, including Qwen2.5 and Qwen3. |
 | **Mistral / Ministral** | Dedicated family detection and handling of system/chat templates, including Ministral 3. |
 | **GPT-OSS** | Harmony format support, with separate handling of reasoning and answer channels. |
 | **Gemma** | Adapted handling of system messages and model-specific chat templates. |
-| **TinyLlama** | Support for chat variants, including a fallback template for TinyLlama Chat v1.0. |
 
 The integration includes **streamed replies** through the Intel/AMD and ARM GGUF adapters.
 
@@ -135,12 +134,16 @@ These models have been used during development and playtesting of MAAT RPG:
 | Model family | Tested models |
 | --- | --- |
 | **Qwen** | **Qwen 3.6**, **Qwen 3.8** and Qwen2.5-Coder 7B. |
-| **Llama** | **Llama 8B 120k** and Llama 3.1 8B Instruct. |
+| **Llama** | **Llama 8B 120k**, Llama 3.1 8B Instruct and **Llama 3.3 70B Instruct Q4_K_M** on an M1 Max with 64 GB RAM. |
 | **GPT-OSS** | **GPT-OSS 20B**. |
 | **Mistral / Ministral** | **Ministral 3 3B**, including the Q4_K_M GGUF on an Intel MacBook. |
 
 The list reflects our hands-on tests and player feedback; not every model
 version or quantization has been tested on every device.
+
+**Llama 3.3 70B:** tested with Metal and a 20,000-token context on the 64 GB Mac.
+The Q4_K_M download is about 42.5 GB; additional memory is needed for context
+and the operating system. [Download and setup guide →](docs/LLAMA_3_3.md#english)
 
 Use a **Chat/Instruct GGUF** with a suitable chat template. Compatibility depends
 on the file, installed llama.cpp backend, available RAM and context size.
