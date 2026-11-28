@@ -4,7 +4,8 @@ from collections import deque
 from copy import deepcopy
 from unittest.mock import Mock
 from test_desktop import APP
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QCoreApplication, QEvent, qInstallMessageHandler
+from PySide6.QtGui import QFont, QFontDatabase, QImage
 from PySide6.QtTest import QTest
 from shared.core.maat_coil import StarCoil, migrate_classic_snake
 from shared.core.minigames import CATALOG, engine, replay, valid_win, begin_attempt, resolve, begin_practice, resolve_practice, offer
@@ -147,6 +148,53 @@ class CoilTests(unittest.TestCase):
             self.assertFalse(dialog.timer.isActive()); self.assertTrue(dialog.play.isHidden())
         finally:
             dialog.reject(); self.assertFalse(sounds[-1]); dialog.deleteLater(); APP.processEvents()
+
+    def test_board_labels_render_at_multiple_sizes_and_pixel_densities(self):
+        messages = []
+        previous_handler = qInstallMessageHandler(lambda kind, context, message: messages.append(message))
+        dialog = game_dialog('maat_coil', 7, language='en')
+        try:
+            # Keep the player away from the center sparkle and the five labels.
+            dialog.game.body = [(8, 7), (8, 6)]
+            dialog.game.charged = {0, 2}
+            families = [APP.font().family()]
+            if 'DejaVu Sans' in QFontDatabase.families() and 'DejaVu Sans' not in families:
+                families.append('DejaVu Sans')
+            dialog.show()
+            for family in families:
+                dialog.board.setFont(QFont(family))
+                for size in ((480, 680), (1100, 900)):
+                    dialog.resize(*size)
+                    APP.processEvents()
+                    board = dialog.board
+                    for density in (1, 2):
+                        with self.subTest(family=family, size=size, density=density):
+                            image = QImage(board.width() * density, board.height() * density,
+                                           QImage.Format_ARGB32_Premultiplied)
+                            image.setDevicePixelRatio(density)
+                            image.fill(Qt.transparent)
+                            board.render(image)
+                            self.assertEqual(image.pixelColor(image.width() // 2,
+                                                              image.height() // 2).name(), '#fff0be')
+                            # Each shrine must contain visible ink inside its border.
+                            scale = (min(board.width(), board.height()) - 20) / 17 * density
+                            for index, (x, y) in enumerate(dialog.game.shrines):
+                                cx = image.width() / 2 + (x - 8) * scale
+                                cy = image.height() / 2 + (y - 8) * scale
+                                radius = .35 * scale
+                                background = '#244b59' if index in dialog.game.charged else '#0c2039'
+                                self.assertTrue(any(
+                                    image.pixelColor(px, py).name() != background
+                                    for px in range(round(cx - radius), round(cx + radius))
+                                    for py in range(round(cy - radius), round(cy + radius))),
+                                    f'Missing shrine label: {"HBSVR"[index]}')
+        finally:
+            dialog.reject()
+            dialog.deleteLater()
+            QCoreApplication.sendPostedEvents(dialog, QEvent.DeferredDelete)
+            APP.processEvents()
+            qInstallMessageHandler(previous_handler)
+        self.assertFalse([message for message in messages if 'render glyph failed' in message.lower()], messages)
 
 
 if __name__ == '__main__': unittest.main()

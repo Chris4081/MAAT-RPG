@@ -18,6 +18,21 @@ class CovenantBoard(QWidget):
         self.setMinimumSize(280, 280)
         self.setFocusPolicy(Qt.StrongFocus)
 
+    def _draw_shrine_label(self, painter, point, text, color, scale):
+        # Render at the final logical-pixel size. A 1 px font magnified by the
+        # board transform can fail in Qt's Linux/FreeType glyph renderer.
+        bounds = painter.worldTransform().mapRect(
+            QRectF(point.x() - .6, point.y() - .6, 1.2, 1.2))
+        painter.save()
+        painter.resetTransform()
+        font = painter.font()
+        font.setPixelSize(max(10, round(scale)))
+        font.setBold(True)
+        painter.setFont(font)
+        painter.setPen(color)
+        painter.drawText(bounds, Qt.AlignCenter, text)
+        painter.restore()
+
     def paintEvent(self, event):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
@@ -64,15 +79,19 @@ class CovenantBoard(QWidget):
             p.drawLine(center, point)
             p.setBrush(QColor('#244b59') if lit else QColor('#0c2039'))
             p.drawEllipse(point, .69 if lit else .6, .69 if lit else .6)
-            font = p.font(); font.setPixelSize(1); font.setBold(True); p.setFont(font)
-            p.setPen(color)
-            p.drawText(QRectF(point.x() - .6, point.y() - .6, 1.2, 1.2), Qt.AlignCenter, 'HBSVR'[i])
+            self._draw_shrine_label(p, point, 'HBSVR'[i], color, scale)
         ready = len(g.charged) == 5
         p.setPen(QPen(QColor('#ffe1a0' if ready else '#8f9fa7'), .065))
         p.setBrush(QColor('#806332' if ready else '#15324a'))
         p.drawEllipse(center, .8, .8)
-        p.setPen(QColor('#fff0be'))
-        p.drawText(QRectF(7.7, 7.7, 1.6, 1.6), Qt.AlignCenter, '✦')
+        # The center sparkle is artwork, so it does not need a font fallback.
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor('#fff0be'))
+        p.drawPolygon(QPolygonF([
+            QPointF(center.x() + dx, center.y() + dy)
+            for dx, dy in ((0, -.48), (.12, -.12), (.48, 0), (.12, .12),
+                           (0, .48), (-.12, .12), (-.48, 0), (-.12, -.12))
+        ]))
         # Fixed translucent ribbon: crossing it is allowed and never lethal.
         trail = QPainterPath()
         tail = g.body[-1]

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,7 @@ def main():
             env = dict(os.environ)
             env.update(
                 QT_QPA_PLATFORM='offscreen', PYTHONDONTWRITEBYTECODE='1',
+                PYTHONFAULTHANDLER='1', PYTHONUNBUFFERED='1',
                 PYTHONPATH=os.pathsep.join((str(ROOT/'maatos'), str(ROOT/'tests'))),
                 MAAT_GUI_DATA_ROOT=str(base/'game'), MAAT_APP_SUPPORT_DIR=str(base/'game'),
                 XDG_DATA_HOME=str(base/'xdg-data'), XDG_CONFIG_HOME=str(base/'xdg-config'),
@@ -55,6 +57,13 @@ def main():
                 print(f'{module}: {"PASS" if ok else "FAIL"} — {summary}; {status} ({time.monotonic()-start:.1f}s)', flush=True)
                 if not ok:
                     failed.append(module)
+                    cause = f'exit code {result.returncode}'
+                    if result.returncode < 0:
+                        try:
+                            cause += f' ({signal.Signals(-result.returncode).name})'
+                        except ValueError:
+                            pass
+                    print(f'{module}: process ended with {cause}', flush=True)
                     print(output[-16000:], flush=True)
             except subprocess.TimeoutExpired:
                 failed.append(module)
