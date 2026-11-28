@@ -31,7 +31,7 @@ def model_architecture(llm) -> str:
 
 def is_llama_model(llm=None, *, architecture='', name='', family='') -> bool:
     from .model_family import model_family
-    return model_family(llm, architecture=architecture, name=name, family=family) in ('llama', 'tinyllama')
+    return model_family(llm, architecture=architecture, name=name, family=family) in ('llama', 'llama4', 'tinyllama')
 
 
 def rpg_context_enabled(default: bool = False) -> bool:

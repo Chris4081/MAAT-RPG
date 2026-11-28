@@ -14,7 +14,8 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULTS = (
     'test_automatic_setup', 'test_gui_launcher', 'test_linux_distribution', 'test_qt_runtime', 'test_desktop', 'test_backend_route',
-    'test_intel_adapter', 'test_gguf_chat', 'test_llama33', 'test_mistral_compatibility',
+    'test_intel_adapter', 'test_gguf_chat', 'test_llama33', 'test_llama4',
+    'test_llama_context', 'test_super_memory', 'test_mistral_compatibility',
     'test_gpt_oss', 'test_class_actions', 'test_boss_art', 'test_monster_variety',
     'test_prompt_prefix', 'test_history_settings', 'test_offline_wiki',
     'test_combat_sounds', 'test_music_free_source', 'test_maat_coil', 'test_temple_circles',

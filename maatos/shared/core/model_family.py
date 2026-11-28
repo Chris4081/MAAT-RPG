@@ -20,6 +20,8 @@ def identify_family(metadata=None, *, architecture='', name=''):
         return 'mistral'
     if architecture:
         return architecture
+    if re.search(r'\bllama[-_. ]?4(?:[._ -]|$)', names, re.I):
+        return 'llama4'
     if 'llama' in names.lower():
         return 'llama'
     return ''

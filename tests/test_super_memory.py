@@ -133,7 +133,7 @@ class SuperMemoryTests(unittest.TestCase):
         for i in range(10):self.s.save(f'Projekt Resonanz: Aufgabe {i} verwendet eine eigene Offline-Testdatei mit Beispielwert {i+30}.',tags='Projekt Resonanz')
         messages=[{'role':'system','content':'Du bist MAAT.'},{'role':'user','content':'Welche Aufgaben hat Projekt Resonanz?'}]
         ctx={'super_memory':self.s,'super_memory_query':messages[-1]['content'],'dungeon_secret':'DO NOT INJECT'}
-        for architecture,limit in [('llama',3),('qwen3',5),('gemma4',5),('mistral3',5),('llama',3)]:
+        for architecture,limit in [('llama',3),('llama4',3),('qwen3',5),('gemma4',5),('mistral3',5),('llama',3)]:
             llm={'backend':'llama','chat_state':{'architecture':architecture}}
             with patch('shared.core.thinking_mode.thinking_enabled',return_value=True),patch('shared.core.thinking_mode.build_rpg_context_message',return_value=None):
                 result=prepare_generation_messages(messages,runtime_context=ctx,llm=llm)

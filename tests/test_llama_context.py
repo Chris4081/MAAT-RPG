@@ -10,7 +10,7 @@ from gui.live_window import LiveWindow
 
 class LlamaContextTest(unittest.TestCase):
     def test_architecture_not_backend(self):
-        for arch, expected in [('llama', True), ('gemma4', False), ('qwen3', False)]:
+        for arch, expected in [('llama', True), ('llama4', True), ('gemma4', False), ('qwen3', False)]:
             self.assertEqual(is_llama_model({'backend':'llama', 'chat_state':{'architecture':arch}}), expected)
         self.assertTrue(is_llama_model(SimpleNamespace(metadata={'general.architecture':'llama'})))
         self.assertFalse(is_llama_model(architecture='gemma4', name='llama-misleading.gguf'))
@@ -101,7 +101,7 @@ class LlamaContextTest(unittest.TestCase):
                     {'role': 'user', 'content': 'Was ist eine Pyramide?'}]
         ctx = {'offline_wiki_context': block}
         with patch('shared.core.thinking_mode.thinking_enabled', return_value=True), patch('shared.core.rpg_generation_context.rpg_context_enabled', return_value=False):
-            for arch, limit in [('llama', 400), ('qwen3', 1000), ('gemma4', 1000), ('mistral3', 1000), ('llama', 400)]:
+            for arch, limit in [('llama', 400), ('llama4', 400), ('qwen3', 1000), ('gemma4', 1000), ('mistral3', 1000), ('llama', 400)]:
                 messages = prepare_generation_messages(original, runtime_context=ctx,
                     llm={'backend': 'llama', 'chat_state': {'architecture': arch}})
                 wiki = next(m['content'] for m in messages if m['content'].startswith('[MAAT-OFFLINE-WIKI]'))
@@ -110,7 +110,7 @@ class LlamaContextTest(unittest.TestCase):
                 self.assertEqual(data['title'], 'Pyramide')
                 self.assertIn(original[0], messages)
                 self.assertIn(original[1], messages)
-                if arch == 'llama':
+                if arch in ('llama', 'llama4'):
                     self.assertLess(len(wiki), 700)
                     self.assertNotIn('zim://', wiki)
                 else:

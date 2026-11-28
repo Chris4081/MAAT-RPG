@@ -120,7 +120,7 @@ Wähle eine lokale **GGUF-Datei** über das KI-Menü. Das Spiel bietet Hardware-
 
 | Modellfamilie | Integration in MAAT RPG |
 | --- | --- |
-| **Llama** | Lokaler Chat über llama.cpp, unter anderem mit Llama 3.1 8B und **Llama 3.3 70B Instruct**, mit Streaming und Erkennung der Llama-3-Antwortenden. |
+| **Llama** | Lokaler Chat über llama.cpp, unter anderem mit Llama 3.1 8B, **Llama 3.3 70B Instruct** und **Llama 4 Scout**, mit Streaming und modellabhängiger Erkennung der Antwortenden. |
 | **Qwen** | Unterstützung der eingebetteten Chatvorlagen, unter anderem für Qwen2.5 und Qwen3. |
 | **Mistral / Ministral** | Eigene Modellerkennung und angepasste Verarbeitung der System- und Chatvorlagen, auch für Ministral 3. |
 | **GPT-OSS** | Unterstützung des Harmony-Formats; Denk- und Antwortkanäle werden getrennt verarbeitet. |
@@ -135,7 +135,7 @@ Diese Modelle kamen bei der Entwicklung und beim Spielen von MAAT RPG zum Einsat
 | Modellfamilie | Getestete Modelle |
 | --- | --- |
 | **Qwen** | **Qwen 3.6**, **Qwen 3.8** und Qwen2.5-Coder 7B. |
-| **Llama** | **Llama 8B 120k**, Llama 3.1 8B Instruct und **Llama 3.3 70B Instruct Q4_K_M** auf einem M1 Max mit 64 GB RAM. |
+| **Llama** | **Llama 8B 120k**, Llama 3.1 8B Instruct, **Llama 3.3 70B Instruct Q4_K_M** und **Llama 4 Scout IQ3_XS**; die beiden großen Modelle wurden auf einem M1 Max mit 64 GB RAM getestet. |
 | **GPT-OSS** | **GPT-OSS 20B**. |
 | **Mistral / Ministral** | **Ministral 3 3B**, darunter die Q4_K_M-GGUF auf einem Intel-MacBook. |
 
@@ -145,6 +145,11 @@ Modellversion oder Quantisierung wurde auf jeder Hardware getestet.
 **Llama 3.3 70B:** mit Metal und 20.000 Tokens Kontext auf dem 64-GB-Mac getestet.
 Der Q4_K_M-Download ist etwa 42,5 GB groß; Kontext und Betriebssystem benötigen
 zusätzlichen Speicher. [Anleitung für Download und Einrichtung →](docs/LLAMA_3_3.md#deutsch)
+
+**Llama 4 Scout:** Die **17B-16E-Instruct-GGUF in IQ3_XS** wurde auf demselben
+64-GB-Mac mit Metal, gestreamten Antworten und 20.000 Tokens Kontext getestet.
+Die Datei ist etwa **44,3 GB** groß; beim Spielen wird zusätzlicher RAM benötigt.
+[Modellauswahl und Einrichtung →](docs/LLAMA4.md#deutsch)
 
 Nutze eine **Chat-/Instruct-GGUF** mit passender Chatvorlage. Die konkrete Datei,
 das installierte llama.cpp-Backend, verfügbarer RAM und Kontextgröße bestimmen,

@@ -24,10 +24,10 @@ def uses_llama3_format(metadata, template=None, name=''):
     return bool(re.search(r'\bllama[-_. ]?3(?:[._ -]|$)', names, re.I))
 
 
-def stop_token_ids(inst):
+def stop_token_ids(inst, markers=CHAT_STOPS):
     """Only accept whole, round-tripping special tokens from this tokenizer."""
     result = []
-    for marker in CHAT_STOPS:
+    for marker in markers:
         raw = marker.encode('utf-8')
         tokens = inst.tokenize(raw, add_bos=False, special=True)
         if len(tokens) == 1 and tokens[0] >= 0 and inst.detokenize(tokens, special=True) == raw:
