@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](README.de.md)
 
-**Public Beta · Source Edition · 20 September 2026**
+**Public Beta · Source Edition · 28 November 2026**
 
 ### A conversation. A whole world.
 
