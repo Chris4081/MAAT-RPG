@@ -153,3 +153,9 @@ beschreiben ihre Bedingungen.
 Grafiken, Musik und Sounds sind separat in `QUELLEN_UND_LIZENZEN.md` dokumentiert.
 Modellgewichte und ZIM-Inhalte haben eigene Lizenzen. Die Lizenz des Modell-Backends
 oder Wiki-Leseprogramms bestimmt nicht die Lizenz dieser Inhalte.
+
+## Optional Qwen 4 runtime / Optionale Qwen-4-Laufzeit
+
+Qwen 4 uses a separate, locally built [llama.cpp revision](https://github.com/ggml-org/llama.cpp/tree/d8c5a344f5c090eb2bbccdf43659911ca369a850) under the MIT license. The optional installer verifies the source archive hash and keeps the upstream LICENSE beside the generated runtime. No runtime binary or model weights are bundled in the source repository.
+
+Qwen 4 verwendet eine separat lokal gebaute llama.cpp-Version unter MIT. Die optionale Einrichtung prüft den Hash des Quellarchivs und legt die Original-Lizenz neben die erzeugte Laufzeit. Binärdateien und Modellgewichte gehören nicht zum Quellcode-Repository. Siehe [Qwen-4-Anleitung](QWEN4.md).

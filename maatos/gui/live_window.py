@@ -1180,7 +1180,7 @@ class LiveWindow(MaatWindow):
         c.addWidget(self.model_tuning)
         self.pick_model_button = button('Modell aus Pfad wählen …', self.pick_model)
         c.addWidget(self.pick_model_button)
-        c.addWidget(label('Llama (auch 3.3 70B und 4 Scout) · Qwen · Gemma · Mistral · GPT-OSS — Chatvorlage aus der GGUF-Datei. Große Modelle benötigen entsprechend viel RAM. Die Datei bleibt an ihrem Speicherort.', 'muted'))
+        c.addWidget(label('Llama (auch 3.3 70B und 4 Scout) · Qwen (2.5 / 3 / 4) · Gemma · Mistral · GPT-OSS — Chatvorlage aus der GGUF-Datei. Große Modelle benötigen entsprechend viel RAM. Die Datei bleibt an ihrem Speicherort.', 'muted'))
         c.addWidget(label('Nutze ein Instruct-/Chat-Modell. Neue Modellarchitekturen benötigen eine passende llama.cpp-Version. Mehr Kontext benötigt mehr Arbeitsspeicher.', 'muted'))
         self.model_error = label('', 'muted')
         c.addWidget(self.model_error)

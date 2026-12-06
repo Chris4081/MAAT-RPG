@@ -19,6 +19,11 @@ def load(
     Lädt ein GGUF-Modell via llama.cpp und wrapped es in ein Dict,
     damit der backend_router es unterscheiden kann.
     """
+    from .qwen4 import prepare_model_path, uses_native_runtime
+    model_path = prepare_model_path(model_path)
+    if uses_native_runtime(model_path):
+        from .qwen4_native import load
+        return load(model_path, n_ctx, temperature, n_threads, n_gpu_layers, load_options, backend='llama')
     # Gemma's mixed attention dimensions otherwise require padded V caches.
     gemma4 = 'gemma-4' in str(model_path).lower() or 'gemma4' in str(model_path).lower()
     compatibility = dict(flash_attn=True, n_batch=128, n_ubatch=64) if gemma4 else {}
@@ -59,6 +64,10 @@ def load(
 
 def stream_chat(llm, messages, perf=None):
     """Keep the model loaded after Esc, including cancellation during prefill."""
+    if llm.get('native_qwen4'):
+        from .qwen4_native import stream_chat as native_stream
+        yield from native_stream(llm, messages, perf)
+        return
     turn = (perf or {}).get('_chat_turn')
     inst = llm['instance']
     callback = None

@@ -31,6 +31,13 @@ def load_backend(
     """
 
     backend = normalize_backend_name(backend)
+    if backend == 'auto':
+        from .qwen4 import prepare_model_path, uses_native_runtime
+        candidate = prepare_model_path(model_path)
+        if uses_native_runtime(candidate):
+            from .gguf_adapters import intel_architecture
+            model_path = candidate
+            backend = 'llama_intel' if intel_architecture() else 'llama'
 
     mlx_kwargs = dict(
         max_ctx=max_ctx,

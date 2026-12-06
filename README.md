@@ -120,12 +120,14 @@ Choose a local **GGUF file** in the AI menu. The game offers automatic hardware 
 | Model family | MAAT RPG integration |
 | --- | --- |
 | **Llama** | Local chat through llama.cpp, including Llama 3.1 8B, **Llama 3.3 70B Instruct** and **Llama 4 Scout**, with streaming and model-specific end-of-turn handling. |
-| **Qwen** | Embedded chat-template support, including Qwen2.5 and Qwen3. |
+| **Qwen** | Embedded chat-template support for Qwen2.5/Qwen3; **Qwen 4** uses a separate local native runtime with streaming. |
 | **Mistral / Ministral** | Dedicated family detection and handling of system/chat templates, including Ministral 3. |
 | **GPT-OSS** | Harmony format support, with separate handling of reasoning and answer channels. |
 | **Gemma** | Adapted handling of system messages and model-specific chat templates. |
 
 The integration includes **streamed replies** through the Intel/AMD and ARM GGUF adapters.
+
+**Qwen 4:** run `Setup Qwen4.command` (macOS) or `bash "Setup Qwen4.sh"` (Linux) once, then select your GGUF. Split files are supported; keep all parts together. Context defaults to **20,000 tokens**, model thinking is **off** by default. [Qwen 4 setup and usage guide →](docs/QWEN4.md#english)
 
 ### Models tested in our playthroughs
 

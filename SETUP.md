@@ -168,3 +168,11 @@ ausführen. macOS kann eine Freigabe des heruntergeladenen Skripts verlangen.
 - [Apple Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools)
 - [llama-cpp-python installation](https://llama-cpp-python.readthedocs.io/en/latest/)
 - Python packages: [PyPI](https://pypi.org/); Linux system packages: your distribution's repositories.
+
+## Optional: Qwen 4
+
+Qwen 4 requires an additional native runtime. Use `Setup Qwen4.command` on macOS or `bash "Setup Qwen4.sh"` on Linux. No model weights are downloaded. The regular setup and other models remain available.
+
+Qwen 4 benötigt eine zusätzliche native Laufzeit. Einmal `Setup Qwen4.command` (macOS) oder `bash "Setup Qwen4.sh"` (Linux) ausführen; Modelle werden nicht heruntergeladen.
+
+[Deutsch / English: installation, split GGUFs, thinking and memory](docs/QWEN4.md)

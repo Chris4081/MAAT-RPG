@@ -28,6 +28,8 @@ def sources():
     for name in ('Install Linux.sh','Start Linux.sh','setup.sh','Install.command',
                  'Start GUI.command','SETUP.md','requirements-gui.txt','requirements-wiki.txt'):
         yield ROOT/name,Path(name)
+    for name in ('Setup Qwen4.sh', 'Setup Qwen4.command', 'tools/setup_qwen4.py', 'docs/QWEN4.md'):
+        yield ROOT/name,Path(name)
     for source in sorted((ROOT/'packaging/linux').iterdir()):
         if source.is_file() and source.suffix in {'.py','.txt','.md'}:
             yield source,Path('packaging/linux')/source.name

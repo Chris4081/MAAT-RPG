@@ -150,7 +150,7 @@ def install_macos(log, args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for flag in ('no-start', 'skip-system-deps', 'rebuild-backend', 'no-shortcut', 'no-wiki', 'plan', 'system-deps'):
+    for flag in ('no-start', 'skip-system-deps', 'rebuild-backend', 'no-shortcut', 'no-wiki', 'plan', 'system-deps', 'qwen4'):
         parser.add_argument('--'+flag, action='store_true')
     args = parser.parse_args(argv)
     system = platform.system()
@@ -193,6 +193,10 @@ def main(argv=None):
                     python = environment_folder() / 'bin/python'
                 else:
                     python = install_macos(log, args)
+                if args.qwen4:
+                    native_env = dict(os.environ)
+                    native_env['PATH'] = str(python.parent) + os.pathsep + os.environ.get('PATH', '')
+                    run([python, ROOT/'tools/setup_qwen4.py'], log, env=native_env)
                 # Only mark ready after the native backend and Qt probes have succeeded.
                 (environment_folder()/'maat-gui-ready.json').write_text(json.dumps({
                     'system': system, 'machine': platform.machine(), 'backend': LLAMA_VERSION,

@@ -542,6 +542,11 @@ class Runtime:
         with path.open('rb') as model_file:
             if model_file.read(4) != b'GGUF':
                 raise ValueError('Die ausgewählte Datei ist keine gültige GGUF-Datei.')
+        from shared.core.model_safety import model_parts
+        first, _, _ = model_parts(path)
+        if first != path:
+            path = first
+            name = str(path)
         from shared.core.hardware_profile import detect_hardware, automatic_settings
         from shared.core.gguf_adapters import selected_adapter
         from shared.core.intel_runtime import prepare_library

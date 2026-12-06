@@ -45,6 +45,9 @@ def configure_template(inst):
     if llama4:
         from .llama4 import CHAT_STOPS
     llama_chat = llama3 or llama4
+    qwen4 = family == 'qwen4'
+    if qwen4:
+        from .qwen4 import CHAT_STOPS
     if family == 'gpt-oss':
         from .gpt_oss import configure
         return configure(inst, state)
@@ -58,7 +61,7 @@ def configure_template(inst):
                              if get_language(('de', 'en')) == 'en' else
                              'TinyLlama: Der GGUF-Datei fehlt die Chatvorlage. Nutze TinyLlama Chat v1.0 oder ein Chat-GGUF mit eingebetteter Vorlage.')
     if not template:
-        if llama_chat or family == 'mistral' or architecture.startswith(('qwen', 'gemma')):
+        if llama_chat or qwen4 or family == 'mistral' or architecture.startswith(('qwen', 'gemma')):
             raise ValueError('The GGUF file has no chat template. Please use an Instruct/Chat GGUF with an embedded template.'
                              if get_language(('de','en')) == 'en' else
                              'Der GGUF-Datei fehlt die Chatvorlage. Bitte ein Instruct-/Chat-GGUF mit eingebetteter Vorlage verwenden.')
@@ -66,22 +69,22 @@ def configure_template(inst):
     def token_text(token_id):
         return inst.detokenize([token_id], special=True).decode('utf-8', 'replace') if token_id >= 0 else ''
     stops = [inst.token_eos()]
-    if llama_chat:
+    if llama_chat or qwen4:
         stops.extend(stop_token_ids(inst, CHAT_STOPS))
     formatter = Jinja2ChatFormatter(template=template, eos_token=token_text(inst.token_eos()),
                                    bos_token=token_text(inst.token_bos()), stop_token_ids=stops)
-    if llama_chat:
+    if llama_chat or qwen4:
         # A large model with the wrong export template is still the wrong chat
         # model. Fail visibly rather than silently discarding identity/memory.
         probe = [{'role': 'system', 'content': 'MAAT_SYSTEM_TEMPLATE_PROBE'},
                  {'role': 'user', 'content': 'MAAT_USER_TEMPLATE_PROBE'}]
-        checked = formatter(messages=probe, enable_thinking=False).prompt
+        checked = formatter(messages=probe, enable_thinking=False, reasoning_effort='off', preserve_thinking=False).prompt
         if any(message['content'] not in checked for message in probe):
-            model_label = 'Llama 4' if llama4 else 'Llama 3'
+            model_label = 'Qwen 4' if qwen4 else 'Llama 4' if llama4 else 'Llama 3'
             raise ValueError(f'{model_label} GGUF: The chat template does not preserve the system prompt or user message.'
                              if get_language(('de', 'en')) == 'en' else
                              f'{model_label} GGUF: Die Chatvorlage übernimmt Systemprompt oder Nachricht nicht vollständig.')
-        state['chat_format'] = 'llama4' if llama4 else 'llama3'
+        state['chat_format'] = 'qwen4' if qwen4 else 'llama4' if llama4 else 'llama3'
     from .tinyllama import ROLE_STOPS
     tinyllama_roles = family == 'tinyllama' and all(marker in template for marker in ROLE_STOPS)
     fold_system = False
@@ -106,12 +109,15 @@ def configure_template(inst):
         kwargs['messages'] = prepare_messages(kwargs['messages'], architecture,
                                                mistral=family == 'mistral', fold_system=fold_system)
         kwargs['enable_thinking'] = thinking_enabled()
+        if qwen4:
+            kwargs['reasoning_effort'] = 'high' if kwargs['enable_thinking'] else 'off'
+            kwargs['preserve_thinking'] = False
         result = formatter(**kwargs)
         if tinyllama_roles:
             # Stop in the native sampler before a second simulated speaker;
             # no delayed postprocessing or duplicated answer is needed.
             result.stop = list(dict.fromkeys([*result.stop, *ROLE_STOPS]))
-        if llama_chat:
+        if llama_chat or qwen4:
             # Native text stops also cover exports that spell a marker using
             # several tokens. No buffering or second full answer is introduced.
             result.stop = list(dict.fromkeys([*result.stop, *CHAT_STOPS]))

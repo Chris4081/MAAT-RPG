@@ -25,6 +25,9 @@ def process_exit_error(language='de'):
 
 def load_error(exc, language='de'):
     from shared.core.model_safety import ModelSafetyError, safety_message
+    from shared.core.qwen4 import Qwen4SetupError
+    if isinstance(exc, Qwen4SetupError):
+        return str(exc), str(exc)
     if isinstance(exc, ModelSafetyError):
         return safety_message(exc, language), str(exc.report or exc.reason)
     detail=str(exc).strip() or type(exc).__name__

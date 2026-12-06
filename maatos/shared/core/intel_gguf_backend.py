@@ -28,6 +28,12 @@ def load(model_path, n_ctx=20000, temperature=.7, n_threads=4,
     if not intel_architecture():
         raise ValueError('GGUF (Intel) requires an x86-64 processor.')
     prepare_library()
+    from .qwen4 import prepare_model_path, uses_native_runtime
+    model_path = prepare_model_path(model_path)
+    if uses_native_runtime(model_path):
+        from .qwen4_native import load
+        options = dict(load_options or {}, offload_kqv=False, op_offload=False)
+        return load(model_path, n_ctx, temperature, n_threads, 0, options, backend='llama_intel')
     from .intel_binding import IntelLlama
     from .gguf_chat import configure_template
     options = dict(use_mmap=True, use_mlock=False, n_batch=256, n_ubatch=128,

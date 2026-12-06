@@ -10,6 +10,8 @@ def identify_family(metadata=None, *, architecture='', name=''):
     names = ' '.join(str(metadata.get(key) or '') for key in
                      ('general.name', 'general.basename', 'general.finetune'))
     names += ' ' + Path(str(name)).name
+    if architecture.startswith('qwen4') or (not architecture and re.search(r'\bqwen[-_. ]?4(?:[._ -]|$)', names, re.I)):
+        return 'qwen4'
     if architecture in ('gpt-oss', 'gpt_oss') or (not architecture and re.search(r'(?<![a-z0-9])gpt[-_ ]?oss(?![a-z])', names.lower())):
         return 'gpt-oss'
     if architecture.startswith(('mistral', 'ministral', 'mixtral')):

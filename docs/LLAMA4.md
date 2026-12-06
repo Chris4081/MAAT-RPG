@@ -22,7 +22,7 @@ for each token.
 4. Load the model, then return to the chat. Close other large loaded models
    before loading Scout.
 
-The RPG currently accepts complete single-file GGUFs, not split models.
+The RPG accepts single-file GGUFs and complete sets of split GGUFs kept in one folder.
 Its source setup uses **llama-cpp-python 0.3.34**; the native library must support
 the `llama4` architecture. An older library may need updating through the
 [platform setup instructions](../SETUP.md). The memory check remains active;
@@ -75,8 +75,7 @@ bleibt Scout ein großes Modell.
 4. Das Modell laden und zum Chat zurückkehren. Andere große geladene Modelle
    vorher schließen.
 
-Das RPG unterstützt derzeit vollständige Einzeldateien, keine aufgeteilten
-GGUF-Modelle. Die Quellcode-Einrichtung verwendet **llama-cpp-python 0.3.34**;
+Das RPG unterstützt Einzeldateien und vollständige GGUF-Teile im selben Ordner. Die Quellcode-Einrichtung verwendet **llama-cpp-python 0.3.34**;
 die native Bibliothek muss die Architektur `llama4` verstehen. Bei einer älteren
 Bibliothek helfen die [Einrichtungsanleitungen](../SETUP.md). Die Speicherprüfung
 bleibt aktiv; auf anderen Rechnern kann ein kleineres Modell oder weniger

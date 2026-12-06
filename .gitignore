@@ -73,3 +73,6 @@ PROGRESSION-AUDIT.md
 *.m4a
 !maatos/apps/maat_rpg/plugins/battle/sounds/levelup.mp3
 !maatos/apps/maat_rpg/plugins/battle/music/victory.mp3
+
+# Machine-specific native Qwen 4 build (never commit)
+.runtime/

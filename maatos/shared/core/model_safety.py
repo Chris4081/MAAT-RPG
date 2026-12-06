@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import re
 import struct
 
 GIB = 1024**3
@@ -77,22 +78,62 @@ def gguf_metadata(path):
         try:
             if read(4) != b'GGUF' or number('I') not in (2, 3):
                 raise ModelSafetyError('metadata')
-            number('Q')  # tensor count; tensors themselves are not inspected
+            tensors = number('Q')  # tensor descriptors/weights are not allocated
             count = number('Q')
             if count > 100_000:
                 raise ModelSafetyError('metadata')
-            result = {}
+            result = {'_tensor_count': tensors}
             suffixes = ('.block_count', '.embedding_length', '.attention.head_count',
                         '.attention.head_count_kv', '.attention.key_length', '.attention.value_length')
             for _ in range(count):
                 key = string(True)
-                keep = key in ('general.architecture', 'split.count') or key.endswith(suffixes)
+                keep = key in ('general.architecture', 'split.count', 'split.no', 'split.tensors.count') or key.endswith(suffixes)
                 item = value(number('I'), keep)
                 if keep:
                     result[key] = item
             return result
         except (UnicodeError, struct.error, OverflowError) as exc:
             raise ModelSafetyError('metadata') from exc
+
+
+def model_parts(path, metadata=None):
+    """Validate GGUF shards and return the first part, metadata and all paths.
+
+    A second shard contains no architecture/tokenizer. Never treat its size as
+    the complete model, and never let a missing shard reach native allocation.
+    """
+    path = Path(path)
+    metadata = gguf_metadata(path) if metadata is None else metadata
+    count = metadata.get('split.count', 0)
+    if type(count) is not int or not 0 <= count <= 256:
+        raise ModelSafetyError('split')
+    if count <= 1:
+        return path, metadata, (path,)
+    match = re.fullmatch(r'(.+)-(\d{5})-of-(\d{5})\.gguf', path.name)
+    if not match or int(match[3]) != count or not 1 <= int(match[2]) <= count:
+        raise ModelSafetyError('split')
+    if type(metadata.get('split.no')) is not int or metadata['split.no'] != int(match[2])-1:
+        raise ModelSafetyError('split')
+    parts = tuple(path.with_name(f'{match[1]}-{i:05d}-of-{count:05d}.gguf') for i in range(1, count+1))
+    headers = []
+    for i, part in enumerate(parts):
+        if not part.is_file():
+            raise ModelSafetyError('split_missing', {'missing_part': part.name})
+        header = metadata if part == path else gguf_metadata(part)
+        if (type(header.get('split.no')) is not int or header['split.no'] != i
+                or type(header.get('split.count')) is not int or header['split.count'] != count):
+            raise ModelSafetyError('split')
+        headers.append(header)
+    total = headers[0].get('split.tensors.count')
+    if (type(total) is not int or total <= 0
+            or any(type(h.get('_tensor_count')) is not int or h['_tensor_count'] <= 0
+                   or h.get('split.tensors.count') != total for h in headers)
+            or sum(h['_tensor_count'] for h in headers) != total):
+        raise ModelSafetyError('split')
+    arch = headers[0].get('general.architecture')
+    if not arch or any(h.get('general.architecture', arch) != arch for h in headers):
+        raise ModelSafetyError('split')
+    return parts[0], headers[0], parts
 
 
 @lru_cache(maxsize=1)
@@ -157,16 +198,10 @@ def system_memory():
 
 
 def estimate_model_memory(path, n_ctx, options, metadata=None):
-    metadata = gguf_metadata(path) if metadata is None else metadata
+    path, metadata, parts = model_parts(path, metadata)
     arch = metadata.get('general.architecture')
     if not isinstance(arch, str) or not arch:
         raise ModelSafetyError('metadata')
-    # llama.cpp treats both absent/zero and one as a single GGUF.
-    # Some Qwen exports explicitly write zero.
-    split_count = metadata.get('split.count', 0)
-    if type(split_count) is not int or split_count not in (0, 1):
-        raise ModelSafetyError('split')
-
     def dimension(key, fallback=None):
         value = metadata.get(arch+'.'+key, fallback)
         values = value if isinstance(value,list) else [value]
@@ -188,13 +223,13 @@ def estimate_model_memory(path, n_ctx, options, metadata=None):
     workspace = 512*1024**2 + embedding*batch*4*8
     if not options.get('flash_attn'):
         workspace += n_ctx*ubatch*heads*4
-    weights = Path(path).stat().st_size
+    weights = sum(part.stat().st_size for part in parts)
     if options.get('repack_weights'):
         # A CPU repack can temporarily coexist with the mapped source weights.
         workspace += weights
     estimate = math.ceil((weights+kv+workspace)*1.20)
     return dict(architecture=arch, weights=weights, kv_cache=kv,
-                workspace=workspace, estimated=estimate, context=n_ctx)
+                workspace=workspace, estimated=estimate, context=n_ctx, parts=len(parts))
 
 
 def check_model_safety(path, n_ctx, settings, *, memory=None, metadata=None, logical=None):
@@ -296,7 +331,8 @@ def safety_message(error, language='de'):
         'capacity': ('Der geschätzte Bedarf für Modell, Kontext und Ladepuffer überschreitet 99 % des physischen RAM.', 'Estimated model, context and loading buffer requirements exceed 99% of physical RAM.'),
         'metadata': ('Die GGUF-Metadaten sind unvollständig oder können nicht sicher gelesen werden.', 'The GGUF metadata is incomplete or cannot be read safely.'),
         'dimensions': ('Für dieses Modell lässt sich der Speicherbedarf noch nicht zuverlässig abschätzen.', 'The memory requirements of this model cannot yet be estimated reliably.'),
-        'split': ('Geteilte GGUF-Modelle werden von der Speicherprüfung noch nicht unterstützt. Wähle eine einzelne vollständige GGUF-Datei.', 'Split GGUF models are not yet supported by the memory check. Choose a single complete GGUF file.'),
+        'split': ('Die GGUF-Teildateien passen nicht zusammen oder sind ungültig. Lege alle unveränderten Teile desselben Modells in denselben Ordner.', 'The GGUF parts do not match or are invalid. Keep all unmodified parts of the same model in one folder.'),
+        'split_missing': ('Eine GGUF-Teildatei fehlt. Lade alle Teile herunter und lege sie gemeinsam in denselben Ordner.', 'A GGUF part is missing. Download every part and keep them together in the same folder.'),
         'memory_full': ('Mehr als 99 % des RAM sind bereits belegt. Gib Speicher frei und starte das Laden erneut.', 'More than 99% of RAM is already in use. Free memory and try loading again.'),
         'pressure': ('Mehr als 99 % des RAM waren in zwei aufeinanderfolgenden Messungen belegt. Der KI-Prozess wurde beendet, um Speicher freizugeben.', 'More than 99% of RAM was in use in two consecutive measurements. The AI process was stopped to free memory.'),
     }

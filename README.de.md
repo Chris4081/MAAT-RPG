@@ -121,12 +121,14 @@ Wähle eine lokale **GGUF-Datei** über das KI-Menü. Das Spiel bietet Hardware-
 | Modellfamilie | Integration in MAAT RPG |
 | --- | --- |
 | **Llama** | Lokaler Chat über llama.cpp, unter anderem mit Llama 3.1 8B, **Llama 3.3 70B Instruct** und **Llama 4 Scout**, mit Streaming und modellabhängiger Erkennung der Antwortenden. |
-| **Qwen** | Unterstützung der eingebetteten Chatvorlagen, unter anderem für Qwen2.5 und Qwen3. |
+| **Qwen** | Eingebettete Chatvorlagen für Qwen2.5/Qwen3; **Qwen 4** verwendet eine separate lokale native Laufzeit mit Streaming. |
 | **Mistral / Ministral** | Eigene Modellerkennung und angepasste Verarbeitung der System- und Chatvorlagen, auch für Ministral 3. |
 | **GPT-OSS** | Unterstützung des Harmony-Formats; Denk- und Antwortkanäle werden getrennt verarbeitet. |
 | **Gemma** | Angepasste Verarbeitung von Systemnachrichten und modellabhängigen Chatvorlagen. |
 
 Die Integration umfasst **gestreamte Antworten** über die Intel-/AMD- und ARM-GGUF-Adapter.
+
+**Qwen 4:** einmal `Setup Qwen4.command` (macOS) oder `bash "Setup Qwen4.sh"` (Linux) ausführen, danach die GGUF auswählen. Aufgeteilte Dateien werden unterstützt; alle Teile bleiben zusammen. Standard: **20.000 Kontexttokens**, Modell-Thinking **aus**. [Qwen-4-Anleitung →](docs/QWEN4.md#deutsch)
 
 ### In unseren Spielrunden getestete Modelle
 
